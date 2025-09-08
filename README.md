@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LINE Bot & Dify 連携チャットボット
 
-## Getting Started
+オンラインレッスン受講生向けのお問い合わせ対応を行うチャットボットです。LINE Messaging API と Dify を連携させ、Next.js App Router で構築した API サーバーが中継役を果たします。
 
-First, run the development server:
+## アーキテクチャ
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+LINE Messaging API → Next.js API Routes → Dify AI → Supabase Database
+                                      ↑
+                                  中継サーバー
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 技術スタック
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **フレームワーク**: Next.js 15.2.1 (App Router)
+- **言語**: TypeScript
+- **スタイリング**: Tailwind CSS 4.0
+- **データベース**: Supabase
+- **AI プラットフォーム**: Dify
+- **LINE SDK**: @line/bot-sdk v10.2.0
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 主要機能
 
-## Learn More
+- LINE Webhook による自動応答
+- Dify AI との連携による知的な対話
+- 会話履歴の永続化（Supabase）
+- セキュリティ機能（署名検証）
 
-To learn more about Next.js, take a look at the following resources:
+## セットアップ
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 環境変数
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`.env.local` ファイルを作成し、以下の環境変数を設定してください：
 
-## Deploy on Vercel
+```env
+# LINE Bot設定
+LINE_CHANNEL_SECRET=xxxxx
+LINE_CHANNEL_ACCESS_TOKEN=xxxxx
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Dify AI設定
+DIFY_API_KEY=app-xxxxx
+DIFY_BASE_URL=https://your-dify-instance.com/v1
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Supabase設定
+NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_secret_xxxxx
+```
+
+### データベース初期化
+
+`schema.sql` を使用してSupabaseにテーブルを作成してください。
+
+### 開発サーバー起動
+
+```bash
+npm install
+npm run dev --turbopack
+```
+
+LINE Bot の Webhook URL を `https://yourdomain.com/api/line-webhook` に設定してください。
+
+## API エンドポイント
+
+- `POST /api/line-webhook` - LINE Messaging API からの Webhook を受信
+
+## データベース構造
+
+### conversation_meta テーブル
+- `user_id` (string) - LINEユーザーID
+- `conversation_id` (string) - Dify会話ID
+
+### conversations テーブル
+- `user_id` (string) - LINEユーザーID
+- `role` (string) - "user" または "assistant"
+- `message` (text) - メッセージ内容
+- `created_at` (timestamp) - 作成日時
+
+## デプロイ
+
+```bash
+npm run build
+npm start
+```
+
+## ライセンス
+
+MIT
